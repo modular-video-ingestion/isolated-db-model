@@ -27,6 +27,10 @@ docker run --name isolated-db -e POSTGRES_USER=admin -e POSTGRES_PASSWORD=admin1
 # Install deps
 pip install -r requirements.txt
 
+# Setup env
+cp .env.example .env
+# Now edit .env with your actual database credentials
+
 # Run migrations
 alembic upgrade head
 

@@ -31,4 +31,9 @@ async def get_db(
                 text("SELECT set_config('app.access_mode', :mode, true)"),
                 {"mode": ctx.access_mode},
             )
+            if ctx.access_mode == "delegated" and ctx.delegated_tenant:
+                await session.execute(
+                    text("SELECT set_config('app.delegated_tenant', :dt, true)"),
+                    {"dt": ctx.delegated_tenant},
+                )
             yield session

@@ -20,6 +20,8 @@ class TenantContext:
     user_id: str
     parent_id: Optional[str]
     access_mode: str
+    delegated_tenant: Optional[str] = None
+    permission: Optional[str] = None
 
 
 tenant_ctx: contextvars.ContextVar[Optional[TenantContext]] = contextvars.ContextVar(
@@ -50,6 +52,8 @@ async def get_tenant_context(
         user_id=claims["sub"],
         parent_id=claims.get("parent_id"),
         access_mode=claims.get("access_mode", "normal"),
+        delegated_tenant=claims.get("delegated_tenant"),
+        permission=claims.get("permission"),
     )
     tenant_ctx.set(ctx)
     return ctx

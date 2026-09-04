@@ -40,7 +40,7 @@ async def create_organization(body: OrgCreate):
             await session.refresh(tenant)
 
             token = create_jwt({
-                "sub": f"admin-{tenant.id}",
+                "sub": str(tenant.id),
                 "tenant_id": str(tenant.id),
                 "tenant_type": "parent",
                 "parent_id": None,
@@ -77,7 +77,7 @@ async def create_child_tenant(
             await session.refresh(child)
 
             token = create_jwt({
-                "sub": f"admin-{child.id}",
+                "sub": str(child.id),
                 "tenant_id": str(child.id),
                 "tenant_type": "child",
                 "parent_id": str(ctx.tenant_id),

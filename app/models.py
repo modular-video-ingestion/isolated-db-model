@@ -11,6 +11,10 @@ class Base(DeclarativeBase):
 
 tenant_type_enum = PgEnum("parent", "child", name="tenant_type", create_type=True)
 tier_enum = PgEnum("free", "enterprise", name="tier", create_type=True)
+permission_enum = PgEnum(
+    "read_streams", "read_analytics", "manage_cameras",
+    name="permission", create_type=True,
+)
 
 
 class Tenant(Base):
@@ -48,3 +52,29 @@ class Camera(Base):
     created_at = Column(TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False)
 
     tenant = relationship("Tenant", back_populates="cameras")
+
+
+class AccessDelegation(Base):
+    __tablename__ = "access_delegations"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    parent_user_id = Column(UUID(as_uuid=True), nullable=False)
+    child_tenant_id = Column(UUID(as_uuid=True), ForeignKey("tenants.id"), nullable=False)
+    permission = Column(permission_enum, nullable=False)
+    granted_by = Column(UUID(as_uuid=True), nullable=False)
+    expires_at = Column(TIMESTAMP(timezone=True), nullable=False)
+    created_at = Column(TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False)
+
+
+class AccessAuditLog(Base):
+    __tablename__ = "access_audit_log"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    actor_user_id = Column(UUID(as_uuid=True), nullable=False)
+    actor_tenant_id = Column(UUID(as_uuid=True), nullable=False)
+    target_tenant_id = Column(UUID(as_uuid=True), nullable=False)
+    action = Column(Text, nullable=False)
+    resource_type = Column(Text, nullable=False)
+    resource_id = Column(UUID(as_uuid=True), nullable=True)
+    delegated = Column(Boolean, nullable=False)
+    timestamp = Column(TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False)
